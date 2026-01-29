@@ -1,7 +1,7 @@
 export default function HomePage() {
   return (
     <>
-      <section className="bg-gray-white py-20 md:py-50 flex items-center justify-center">
+      <section className="bg-white py-20 md:py-50 flex items-center justify-center">
         <h1 className="text-4xl font-bold text-gray-900 text-center">
           1. szekció
         </h1>

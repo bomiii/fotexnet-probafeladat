@@ -21,6 +21,7 @@ interface MenuProps {
 export default function Menu({ isMobile = false, onClickLink }: MenuProps) {
   return (
     <nav className={isMobile ? 'flex flex-col space-y-4 px-4 py-6' : 'flex space-x-6'}>
+
       {menuItems.map((item) => {
         const isAvailable = !!item.href;
         return (
@@ -40,6 +41,7 @@ export default function Menu({ isMobile = false, onClickLink }: MenuProps) {
           </Link>
         );
       })}
+      
     </nav>
   );
 }

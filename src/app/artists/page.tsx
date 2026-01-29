@@ -14,78 +14,81 @@ interface Artist {
 }
 
 export default function Artists() {
+
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const urlSearch = searchParams.get('search') || 'Szabo';
   const urlPage = parseInt(searchParams.get('page') || '1', 10);
 
-  const [searchInput, setSearchInput] = useState(urlSearch); // input mező
-  const [search, setSearch] = useState(urlSearch);           // tényleges keresés
+  const [searchInput, setSearchInput] = useState(urlSearch); 
+  const [search, setSearch] = useState(urlSearch);          
   const [sort, setSort] = useState('alpha-asc');
   const [artists, setArtists] = useState<Artist[]>([]);
   const [currentPage, setCurrentPage] = useState(urlPage);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
 
-  // 🔹 URL frissítés
+  {/* URL FRISSITES */}
   const updateURL = (searchVal: string, page: number) => {
     const params = new URLSearchParams();
     if (searchVal) params.set('search', searchVal);
     if (page > 1) params.set('page', page.toString());
     router.replace(`/artists?${params.toString()}`);
   };
+  {/* URL FRISSITES */}
 
-  // 🔹 Fetch Artists (csak keresés vagy oldalváltás)
+  {/* ADATOK ELKERESE */}
   const fetchArtists = useCallback(async () => {
-  setLoading(true);
-  try {
-    const perPage = 50;
-    const url = new URL('https://exam.api.fotex.net/api/artists');
-    url.searchParams.set('include_image', 'true');
-    url.searchParams.set('search', search);
-    url.searchParams.set('page', currentPage.toString());
-    url.searchParams.set('per_page', perPage.toString());
+    setLoading(true);
+    try {
+      const perPage = 50;
+      const url = new URL('https://exam.api.fotex.net/api/artists');
+      url.searchParams.set('include_image', 'true');
+      url.searchParams.set('search', search);
+      url.searchParams.set('page', currentPage.toString());
+      url.searchParams.set('per_page', perPage.toString());
 
-    const res = await fetch(url.toString());
-    const data = await res.json();
+      const res = await fetch(url.toString());
+      const data = await res.json();
 
-    if (!res.ok) {
+      if (!res.ok) {
+        setArtists([]);
+        setTotalPages(1);
+        // 🔹 alert a felhasználónak
+        alert(data.message || 'Hiba történt a betöltéskor');
+        return;
+      }
+
+      setArtists(data.data);
+      setTotalPages(data.pagination.total_pages);
+    } catch (err) {
+      console.error(err);
       setArtists([]);
       setTotalPages(1);
-      // 🔹 alert a felhasználónak
-      alert(data.message || 'Hiba történt a betöltéskor');
-      return;
+      alert('Hiba történt a betöltéskor'); // 🔹 network vagy egyéb hiba
+    } finally {
+      setLoading(false);
     }
+  }, [search, currentPage]);
+  {/* ADATOK ELKERESE */}
 
-    setArtists(data.data);
-    setTotalPages(data.pagination.total_pages);
-  } catch (err) {
-    console.error(err);
-    setArtists([]);
-    setTotalPages(1);
-    alert('Hiba történt a betöltéskor'); // 🔹 network vagy egyéb hiba
-  } finally {
-    setLoading(false);
-  }
-}, [search, currentPage]);
-
-
-  // 🔹 Új keresés csak Enterre
+  {/* KERESES ENTER LEUTESERE */}
   const handleSearchKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       setCurrentPage(1);
       setSearch(searchInput);
     }
   };
+  {/* KERESES ENTER LEUTESERE */}
 
-  // 🔹 Fetch minden változásnál (keresés vagy oldal)
+  
   useEffect(() => {
     fetchArtists();
     updateURL(search, currentPage);
   }, [search, currentPage, fetchArtists]);
 
-  // 🔹 Rendezés lokálisan, fetch nélkül
+  {/* RENDEZES */}
   const handleSortChange = (newSort: string) => {
     setSort(newSort);
     setArtists((prev) => {
@@ -99,18 +102,21 @@ export default function Artists() {
       return sorted;
     });
   };
+  {/* RENDEZES */}
 
-  // 🔹 Lapozás kezelése
+  {/* LAPOZAS */}
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
   };
+  {/* LAPOZAS */}
 
   return (
     <>
       <SubHeader title="Előadók" breadcrumbs={[]} />
 
       <div className="mx-auto max-w-6xl grid gap-2 sm:gap-6  sm:grid-cols-2 px-6 pt-6">
-        {/* Input + törlés */}
+
+        {/* KERESES INPUT */}
         <div className="relative">
           <input
             type="text"
@@ -130,8 +136,9 @@ export default function Artists() {
             </button>
           )}
         </div>
+        {/* KERESES INPUT */}
 
-        {/* Rendezés */}
+        {/* RENDEZES SELECT */}
         <div className="relative">
           <select
             value={sort}
@@ -155,9 +162,11 @@ export default function Artists() {
             </svg>
           </div>
         </div>
+      {/* RENDEZES SELECT */}
+
       </div>
 
-      {/* Lista */}
+      {/* ELOADOK LISTA */}
       <section className="mx-auto max-w-6xl p-6">
         {loading ? (
           <p className="text-center text-gray-500">Betöltés...</p>
@@ -165,6 +174,7 @@ export default function Artists() {
           <p className="text-center text-gray-500">Nincs találat a keresésre.</p>
         ) : (
           <ul className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+
             {artists.map((item) => (
               <li key={item.id} className="overflow-hidden rounded-lg bg-white">
                 <figure className="group border border-gray-100 rounded-lg hover:shadow-lg transition-shadow cursor-pointer">
@@ -182,6 +192,7 @@ export default function Artists() {
                 </figure>
               </li>
             ))}
+            
           </ul>
         )}
 
@@ -194,6 +205,8 @@ export default function Artists() {
           />
         )}
       </section>
+      {/* ELOADOK LISTA */}
+
     </>
   );
 }

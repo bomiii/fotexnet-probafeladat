@@ -1,8 +1,8 @@
 import Breadcrumbs from './Breadcrumbs';
 
 interface BreadcrumbItem {
-  label: string;
-  href?: string;
+    label: string;
+    href?: string;
 }
 
 interface SubHeaderProps {
@@ -20,6 +20,7 @@ export default function SubHeader({ title, breadcrumbs }: SubHeaderProps) {
                 <h1 className="text-xl font-bold text-left text-white">
                     {title}
                 </h1>
+                
             </div>
         </div>
     );
