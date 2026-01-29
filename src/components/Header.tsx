@@ -31,6 +31,7 @@ export default function Header() {
 
         {/* HAMBURGER ICON MOBILE */}
         <button
+        data-testid="hamburger-button" 
           className="lg:hidden text-gray-800 z-50 relative"
           onClick={() => setMobileOpen(!mobileOpen)}
         >
@@ -40,7 +41,7 @@ export default function Header() {
 
       {/* MOBILE MENU - LEBEGŐ */}
       {mobileOpen && (
-        <div className="lg:hidden absolute top-full left-0 w-full bg-white shadow-md border-t border-gray-200 z-40">
+        <div data-testid="mobile-menu" className="lg:hidden absolute top-full left-0 w-full bg-white shadow-md border-t border-gray-200 z-40">
           <Menu isMobile onClickLink={() => setMobileOpen(false)} />
         </div>
       )}

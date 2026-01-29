@@ -7,7 +7,7 @@ export default function HomePage() {
         </h1>
       </section>
 
-      <section className="bg-gray-800 py-20 md:py-50flex items-center justify-center">
+      <section className="bg-gray-800 py-20 md:py-50 flex items-center justify-center">
         <h1 className="text-4xl font-bold text-white text-center">
           2. szekció
         </h1>
